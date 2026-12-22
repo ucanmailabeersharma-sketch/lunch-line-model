@@ -1,0 +1,543 @@
+{
+ "base": {
+  "students": 500,
+  "buying": 0.6,
+  "period": 30.0,
+  "lines": 6,
+  "service": 0.2,
+  "service_cv": 0.5,
+  "walk_min": 1.0,
+  "walk_max": 4.0,
+  "to_table": 0.5,
+  "bussing": 0.21666666666666667,
+  "groups": 1,
+  "offset": 0.0,
+  "rolling": true,
+  "in_line": 300
+ },
+ "measured_service_range_min": [
+  2.5,
+  6.766666666666667
+ ],
+ "erlang_check": [
+  {
+   "utilization": 0.5,
+   "erlang_c_wait_min": 0.017391304347826087,
+   "simulated_wait_min": 0.017209395206330934,
+   "ci95_half_width": 0.00047235277468087,
+   "error_pct": -1.0459775635971316
+  },
+  {
+   "utilization": 0.6,
+   "erlang_c_wait_min": 0.035880398671096346,
+   "simulated_wait_min": 0.03555736163033289,
+   "ci95_half_width": 0.0008769431734085041,
+   "error_pct": -0.9003161969425876
+  },
+  {
+   "utilization": 0.7,
+   "erlang_c_wait_min": 0.07144238637208955,
+   "simulated_wait_min": 0.07112057788736917,
+   "ci95_half_width": 0.0022522472734826694,
+   "error_pct": -0.45044475844399123
+  },
+  {
+   "utilization": 0.8,
+   "erlang_c_wait_min": 0.14910811794685117,
+   "simulated_wait_min": 0.14921350279178586,
+   "ci95_half_width": 0.006091030540219816,
+   "error_pct": 0.07067679908095653
+  },
+  {
+   "utilization": 0.85,
+   "erlang_c_wait_min": 0.2297720738937264,
+   "simulated_wait_min": 0.23097527247152727,
+   "ci95_half_width": 0.01045205622190423,
+   "error_pct": 0.5236487434749706
+  },
+  {
+   "utilization": 0.9,
+   "erlang_c_wait_min": 0.3938766321476813,
+   "simulated_wait_min": 0.39558483367415787,
+   "ci95_half_width": 0.026256150228880122,
+   "error_pct": 0.4336894822021508
+  }
+ ],
+ "fluid_check": [
+  {
+   "lines": 3,
+   "fluid_share": 0.4141666666666667,
+   "simulated_share": 0.40773333333333334,
+   "sim_lo": 0.37333333333333335,
+   "sim_hi": 0.44666666666666666,
+   "mean_minutes_in_line": 8.636920261415526
+  },
+  {
+   "lines": 4,
+   "fluid_share": 0.5522222222222222,
+   "simulated_share": 0.5435,
+   "sim_lo": 0.5033333333333333,
+   "sim_hi": 0.5833333333333334,
+   "mean_minutes_in_line": 6.132765338279058
+  },
+  {
+   "lines": 5,
+   "fluid_share": 0.6902777777777778,
+   "simulated_share": 0.6798666666666666,
+   "sim_lo": 0.6333333333333333,
+   "sim_hi": 0.7333333333333333,
+   "mean_minutes_in_line": 4.632298795337961
+  },
+  {
+   "lines": 6,
+   "fluid_share": 0.8283333333333334,
+   "simulated_share": 0.8159666666666666,
+   "sim_lo": 0.7633333333333333,
+   "sim_hi": 0.8733333333333333,
+   "mean_minutes_in_line": 3.6334607769850957
+  },
+  {
+   "lines": 7,
+   "fluid_share": 0.9663888888888887,
+   "simulated_share": 0.9521166666666667,
+   "sim_lo": 0.9,
+   "sim_hi": 0.9966666666666667,
+   "mean_minutes_in_line": 2.921429383822253
+  },
+  {
+   "lines": 8,
+   "fluid_share": 1.0,
+   "simulated_share": 1.0,
+   "sim_lo": 1.0,
+   "sim_hi": 1.0,
+   "mean_minutes_in_line": 2.3888057978545616
+  },
+  {
+   "lines": 9,
+   "fluid_share": 1.0,
+   "simulated_share": 1.0,
+   "sim_lo": 1.0,
+   "sim_hi": 1.0,
+   "mean_minutes_in_line": 1.9759443289472938
+  },
+  {
+   "lines": 10,
+   "fluid_share": 1.0,
+   "simulated_share": 1.0,
+   "sim_lo": 1.0,
+   "sim_hi": 1.0,
+   "mean_minutes_in_line": 1.6468884437068463
+  }
+ ],
+ "steady_state_misleads": [
+  {
+   "lines": 5,
+   "utilization_if_spread": 0.4,
+   "erlang_c_wait_min": 0.003980099502487563,
+   "simulated_wait_min": 4.432180807332605,
+   "simulated_share": 0.6798666666666666
+  },
+  {
+   "lines": 6,
+   "utilization_if_spread": 0.3333333333333333,
+   "erlang_c_wait_min": 0.0009009009009009009,
+   "simulated_wait_min": 3.4333427889797394,
+   "simulated_share": 0.8159666666666666
+  },
+  {
+   "lines": 7,
+   "utilization_if_spread": 0.2857142857142857,
+   "erlang_c_wait_min": 0.00019242333132892366,
+   "simulated_wait_min": 2.721311395816896,
+   "simulated_share": 0.9521166666666667
+  },
+  {
+   "lines": 8,
+   "utilization_if_spread": 0.25,
+   "erlang_c_wait_min": 3.818798033319013e-05,
+   "simulated_wait_min": 2.1886878098492053,
+   "simulated_share": 1.0
+  },
+  {
+   "lines": 9,
+   "utilization_if_spread": 0.2222222222222222,
+   "erlang_c_wait_min": 7.014405835985656e-06,
+   "simulated_wait_min": 1.7758263409419373,
+   "simulated_share": 1.0
+  }
+ ],
+ "offsets": [
+  {
+   "offset_min": 0,
+   "shifted_lunch_share": 0.8159666666666666,
+   "held_in_class_share": 0.8159666666666666
+  },
+  {
+   "offset_min": 1,
+   "shifted_lunch_share": 0.8978333333333333,
+   "held_in_class_share": 0.8116833333333333
+  },
+  {
+   "offset_min": 2,
+   "shifted_lunch_share": 0.9926666666666667,
+   "held_in_class_share": 0.8114
+  },
+  {
+   "offset_min": 3,
+   "shifted_lunch_share": 1.0,
+   "held_in_class_share": 0.8115000000000001
+  },
+  {
+   "offset_min": 4,
+   "shifted_lunch_share": 1.0,
+   "held_in_class_share": 0.8115000000000001
+  },
+  {
+   "offset_min": 5,
+   "shifted_lunch_share": 1.0,
+   "held_in_class_share": 0.8020666666666666
+  },
+  {
+   "offset_min": 6,
+   "shifted_lunch_share": 1.0,
+   "held_in_class_share": 0.7108166666666667
+  },
+  {
+   "offset_min": 8,
+   "shifted_lunch_share": 1.0,
+   "held_in_class_share": 0.5133333333333333
+  }
+ ],
+ "options": [
+  {
+   "option": "Today: 6 lines, everyone at the bell",
+   "share_ok": 0.8159666666666666,
+   "lo": 0.7633333333333333,
+   "hi": 0.8733333333333333,
+   "seat_p10_min": 19.146254416533747,
+   "last_student_seat_min": 18.09073847854575,
+   "students_short": 55
+  },
+  {
+   "option": "Hold half in class 3 min, same end bell",
+   "share_ok": 0.8115000000000001,
+   "lo": 0.76,
+   "hi": 0.86,
+   "seat_p10_min": 19.094398766403174,
+   "last_student_seat_min": 18.047564554137765,
+   "students_short": 57
+  },
+  {
+   "option": "Add a 7th line",
+   "share_ok": 0.9521166666666667,
+   "lo": 0.9,
+   "hi": 0.9966666666666667,
+   "seat_p10_min": 20.43111165620584,
+   "last_student_seat_min": 19.506027466672354,
+   "students_short": 14
+  },
+  {
+   "option": "Faster service: 10 s per student",
+   "share_ok": 0.97685,
+   "lo": 0.93,
+   "hi": 1.0,
+   "seat_p10_min": 20.66315607045125,
+   "last_student_seat_min": 19.783643464365763,
+   "students_short": 7
+  },
+  {
+   "option": "Shift half the period 3 min later",
+   "share_ok": 1.0,
+   "lo": 1.0,
+   "hi": 1.0,
+   "seat_p10_min": 22.094398766403174,
+   "last_student_seat_min": 21.047564554137765,
+   "students_short": 0
+  },
+  {
+   "option": "Lengthen the period to 35 min",
+   "share_ok": 1.0,
+   "lo": 1.0,
+   "hi": 1.0,
+   "seat_p10_min": 24.146254416533747,
+   "last_student_seat_min": 23.090738478545745,
+   "students_short": 0
+  }
+ ],
+ "sensitivity": [
+  {
+   "input": "Students in the period",
+   "value": 300,
+   "today_share": 1.0,
+   "seventh_line_share": 1.0,
+   "shifted_share": 1.0,
+   "fluid_lines_needed": 4
+  },
+  {
+   "input": "Students in the period",
+   "value": 400,
+   "today_share": 0.9933333333333334,
+   "seventh_line_share": 1.0,
+   "shifted_share": 1.0,
+   "fluid_lines_needed": 6
+  },
+  {
+   "input": "Students in the period",
+   "value": 500,
+   "today_share": 0.8158333333333334,
+   "seventh_line_share": 0.9511111111111111,
+   "shifted_share": 1.0,
+   "fluid_lines_needed": 7
+  },
+  {
+   "input": "Students in the period",
+   "value": 600,
+   "today_share": 0.6798379629629631,
+   "seventh_line_share": 0.7929166666666667,
+   "shifted_share": 0.9282407407407407,
+   "fluid_lines_needed": 8
+  },
+  {
+   "input": "Students in the period",
+   "value": 700,
+   "today_share": 0.5841468253968254,
+   "seventh_line_share": 0.6812103174603175,
+   "shifted_share": 0.7977777777777778,
+   "fluid_lines_needed": 10
+  },
+  {
+   "input": "Share buying a meal",
+   "value": 0.4,
+   "today_share": 1.0,
+   "seventh_line_share": 1.0,
+   "shifted_share": 1.0,
+   "fluid_lines_needed": 5
+  },
+  {
+   "input": "Share buying a meal",
+   "value": 0.5,
+   "today_share": 0.9773666666666666,
+   "seventh_line_share": 1.0,
+   "shifted_share": 1.0,
+   "fluid_lines_needed": 6
+  },
+  {
+   "input": "Share buying a meal",
+   "value": 0.6,
+   "today_share": 0.8158333333333334,
+   "seventh_line_share": 0.9511111111111111,
+   "shifted_share": 1.0,
+   "fluid_lines_needed": 7
+  },
+  {
+   "input": "Share buying a meal",
+   "value": 0.7,
+   "today_share": 0.7014047619047619,
+   "seventh_line_share": 0.8185476190476191,
+   "shifted_share": 0.9547142857142857,
+   "fluid_lines_needed": 8
+  },
+  {
+   "input": "Share buying a meal",
+   "value": 0.8,
+   "today_share": 0.6142083333333334,
+   "seventh_line_share": 0.7165208333333334,
+   "shifted_share": 0.837625,
+   "fluid_lines_needed": 9
+  },
+  {
+   "input": "Seconds per student per line",
+   "value": 8.0,
+   "today_share": 1.0,
+   "seventh_line_share": 1.0,
+   "shifted_share": 1.0,
+   "fluid_lines_needed": 5
+  },
+  {
+   "input": "Seconds per student per line",
+   "value": 10.0,
+   "today_share": 0.97575,
+   "seventh_line_share": 1.0,
+   "shifted_share": 1.0,
+   "fluid_lines_needed": 6
+  },
+  {
+   "input": "Seconds per student per line",
+   "value": 12.0,
+   "today_share": 0.8158333333333334,
+   "seventh_line_share": 0.9511111111111111,
+   "shifted_share": 1.0,
+   "fluid_lines_needed": 7
+  },
+  {
+   "input": "Seconds per student per line",
+   "value": 15.0,
+   "today_share": 0.6507222222222223,
+   "seventh_line_share": 0.7583055555555556,
+   "shifted_share": 0.8863055555555556,
+   "fluid_lines_needed": 9
+  },
+  {
+   "input": "Seconds per student per line",
+   "value": 20.0,
+   "today_share": 0.48577777777777775,
+   "seventh_line_share": 0.5664722222222223,
+   "shifted_share": 0.6437222222222222,
+   "fluid_lines_needed": 11
+  },
+  {
+   "input": "Slowest walk (min)",
+   "value": 3.0,
+   "today_share": 0.8168333333333333,
+   "seventh_line_share": 0.9522222222222222,
+   "shifted_share": 1.0,
+   "fluid_lines_needed": 7
+  },
+  {
+   "input": "Slowest walk (min)",
+   "value": 4.0,
+   "today_share": 0.8158333333333334,
+   "seventh_line_share": 0.9511111111111111,
+   "shifted_share": 1.0,
+   "fluid_lines_needed": 7
+  },
+  {
+   "input": "Slowest walk (min)",
+   "value": 5.0,
+   "today_share": 0.8144444444444444,
+   "seventh_line_share": 0.9490555555555555,
+   "shifted_share": 1.0,
+   "fluid_lines_needed": 7
+  },
+  {
+   "input": "Slowest walk (min)",
+   "value": 6.0,
+   "today_share": 0.8130555555555555,
+   "seventh_line_share": 0.947388888888889,
+   "shifted_share": 1.0,
+   "fluid_lines_needed": 7
+  },
+  {
+   "input": "Service time spread (cv)",
+   "value": 0.0,
+   "today_share": 0.8189166666666666,
+   "seventh_line_share": 0.9545833333333333,
+   "shifted_share": 1.0,
+   "fluid_lines_needed": 7
+  },
+  {
+   "input": "Service time spread (cv)",
+   "value": 0.25,
+   "today_share": 0.8163055555555555,
+   "seventh_line_share": 0.9518333333333333,
+   "shifted_share": 1.0,
+   "fluid_lines_needed": 7
+  },
+  {
+   "input": "Service time spread (cv)",
+   "value": 0.5,
+   "today_share": 0.8158333333333334,
+   "seventh_line_share": 0.9511111111111111,
+   "shifted_share": 1.0,
+   "fluid_lines_needed": 7
+  },
+  {
+   "input": "Service time spread (cv)",
+   "value": 1.0,
+   "today_share": 0.82825,
+   "seventh_line_share": 0.9530833333333334,
+   "shifted_share": 0.9993333333333333,
+   "fluid_lines_needed": 7
+  },
+  {
+   "input": "Period length (min)",
+   "value": 25.0,
+   "today_share": 0.3159166666666666,
+   "seventh_line_share": 0.36777777777777776,
+   "shifted_share": 0.42341666666666666,
+   "fluid_lines_needed": 17
+  },
+  {
+   "input": "Period length (min)",
+   "value": 28.0,
+   "today_share": 0.6150833333333333,
+   "seventh_line_share": 0.7172777777777778,
+   "shifted_share": 0.910861111111111,
+   "fluid_lines_needed": 9
+  },
+  {
+   "input": "Period length (min)",
+   "value": 30.0,
+   "today_share": 0.8158333333333334,
+   "seventh_line_share": 0.9511111111111111,
+   "shifted_share": 1.0,
+   "fluid_lines_needed": 7
+  },
+  {
+   "input": "Period length (min)",
+   "value": 32.0,
+   "today_share": 0.9942222222222222,
+   "seventh_line_share": 1.0,
+   "shifted_share": 1.0,
+   "fluid_lines_needed": 6
+  },
+  {
+   "input": "Period length (min)",
+   "value": 35.0,
+   "today_share": 1.0,
+   "seventh_line_share": 1.0,
+   "shifted_share": 1.0,
+   "fluid_lines_needed": 5
+  }
+ ],
+ "boundary": [
+  {
+   "service_seconds": 8,
+   "fluid_lines_needed": 5,
+   "sim_lines_all_at_bell": 5,
+   "sim_lines_shifted_half": 4
+  },
+  {
+   "service_seconds": 10,
+   "fluid_lines_needed": 6,
+   "sim_lines_all_at_bell": 6,
+   "sim_lines_shifted_half": 5
+  },
+  {
+   "service_seconds": 12,
+   "fluid_lines_needed": 7,
+   "sim_lines_all_at_bell": 7,
+   "sim_lines_shifted_half": 5
+  },
+  {
+   "service_seconds": 14,
+   "fluid_lines_needed": 8,
+   "sim_lines_all_at_bell": 8,
+   "sim_lines_shifted_half": 6
+  },
+  {
+   "service_seconds": 16,
+   "fluid_lines_needed": 9,
+   "sim_lines_all_at_bell": 9,
+   "sim_lines_shifted_half": 7
+  },
+  {
+   "service_seconds": 18,
+   "fluid_lines_needed": 10,
+   "sim_lines_all_at_bell": 10,
+   "sim_lines_shifted_half": 8
+  },
+  {
+   "service_seconds": 20,
+   "fluid_lines_needed": 11,
+   "sim_lines_all_at_bell": 12,
+   "sim_lines_shifted_half": 9
+  },
+  {
+   "service_seconds": 24,
+   "fluid_lines_needed": 14,
+   "sim_lines_all_at_bell": 14,
+   "sim_lines_shifted_half": 10
+  }
+ ]
+}

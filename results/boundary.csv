@@ -1,0 +1,9 @@
+service_seconds,fluid_lines_needed,sim_lines_all_at_bell,sim_lines_shifted_half
+8,5,5,4
+10,6,6,5
+12,7,7,5
+14,8,8,6
+16,9,9,7
+18,10,10,8
+20,11,12,9
+24,14,14,10

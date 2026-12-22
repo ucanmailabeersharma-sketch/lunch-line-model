@@ -1,0 +1,7 @@
+option,share_ok,lo,hi,seat_p10_min,last_student_seat_min,students_short
+"Today: 6 lines, everyone at the bell",0.816,0.7633,0.8733,19.1463,18.0907,55
+"Hold half in class 3 min, same end bell",0.8115,0.76,0.86,19.0944,18.0476,57
+Add a 7th line,0.9521,0.9,0.9967,20.4311,19.506,14
+Faster service: 10 s per student,0.9768,0.93,1.0,20.6632,19.7836,7
+Shift half the period 3 min later,1.0,1.0,1.0,22.0944,21.0476,0
+Lengthen the period to 35 min,1.0,1.0,1.0,24.1463,23.0907,0
