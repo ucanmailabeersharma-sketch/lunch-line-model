@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twenty Minutes to Eat: a lunch line model</title>
+<meta name="description" content="A queueing model of a school lunch line: who gets the CDC's 20 minutes of seat time, and which fix helps most.">
+<style>
+:root { --ink:#1f2a36; --soft:#5b6673; --rule:#d9dde2; --good:#1d6b5c; --short:#b4532a; }
+* { box-sizing:border-box; }
+html { -webkit-text-size-adjust:100%; }
+body { margin:0; color:var(--ink); background:#fff;
+  font:18px/1.62 "Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",serif; }
+main { max-width:46rem; margin:0 auto; padding:3.5rem 1.25rem 5rem; }
+h1 { font-size:2.35rem; line-height:1.12; margin:0 0 .6rem; letter-spacing:-.01em; font-weight:600; }
+h2 { font:600 1.32rem/1.25 "Avenir Next","Segoe UI",system-ui,sans-serif; margin:3rem 0 .6rem; }
+h3 { font:600 1.02rem/1.3 "Avenir Next","Segoe UI",system-ui,sans-serif; margin:1.8rem 0 .3rem; }
+p, li { max-width:40rem; }
+.lede { font-size:1.18rem; color:var(--ink); }
+.meta { font:15px/1.5 "Avenir Next","Segoe UI",system-ui,sans-serif; color:var(--soft); margin:0 0 2rem; }
+.answer { border-left:4px solid var(--good); padding:.2rem 0 .2rem 1rem; margin:1.6rem 0; }
+.answer strong { color:var(--good); }
+svg { width:100%; height:auto; display:block; margin:1rem 0 .3rem;
+  font-family:"Avenir Next","Segoe UI",system-ui,sans-serif; }
+svg .tick { font-size:12px; fill:#5b6673; }
+svg .axis { font-size:13px; fill:#1f2a36; }
+svg .lab { font-size:13px; font-weight:600; }
+.caption { font-size:15px; color:var(--soft); margin-top:.2rem; }
+table { border-collapse:collapse; width:100%; margin:1rem 0; font:15px/1.4 "Avenir Next","Segoe UI",system-ui,sans-serif; font-variant-numeric:tabular-nums; }
+th, td { text-align:right; padding:.4rem .5rem; border-bottom:1px solid var(--rule); vertical-align:top; }
+th:first-child, td:first-child { text-align:left; }
+th { font-weight:600; color:var(--soft); }
+table.vars td:nth-child(2), table.vars th:nth-child(2), table.vars td:nth-child(4), table.vars th:nth-child(4) { text-align:left; }
+.scroll { overflow-x:auto; }
+.eq { font-family:"Iowan Old Style",Palatino,serif; font-style:italic; background:#f4f6f7; padding:.7rem 1rem; border-radius:4px; overflow-x:auto; white-space:nowrap; }
+.bars { margin:1.2rem 0; font:15px/1.35 "Avenir Next","Segoe UI",system-ui,sans-serif; }
+.bar { display:grid; grid-template-columns:minmax(9rem,15rem) 1fr 5.2rem; gap:.8rem; align-items:center; padding:.45rem 0; border-bottom:1px solid var(--rule); }
+.bar-track { height:14px; background:#eef0f2; border-radius:2px; overflow:hidden; }
+.bar-fill { display:block; height:100%; }
+.bar-value { text-align:right; font-variant-numeric:tabular-nums; font-weight:600; }
+.bar-value small { display:block; font-weight:400; color:var(--soft); font-size:12px; }
+code, pre { font:14px/1.5 ui-monospace,Menlo,Consolas,monospace; }
+pre { background:#f4f6f7; padding:.8rem 1rem; border-radius:4px; overflow-x:auto; }
+.calc { border:1px solid var(--rule); border-radius:6px; padding:1.1rem 1.2rem; margin:1.2rem 0;
+  font:15px/1.4 "Avenir Next","Segoe UI",system-ui,sans-serif; }
+.calc-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(12rem,1fr)); gap:.8rem 1.2rem; }
+.calc label { display:flex; flex-direction:column; gap:.25rem; color:var(--soft); }
+.calc input { font:inherit; color:var(--ink); padding:.45rem .55rem; border:1px solid #b9c0c7; border-radius:4px; width:100%; }
+.calc input:focus-visible { outline:3px solid var(--good); outline-offset:1px; }
+.calc output { display:block; margin-top:1rem; font-size:16px; color:var(--ink); }
+.calc output strong { font-size:1.25rem; }
+a { color:var(--good); }
+a:focus-visible { outline:3px solid var(--good); outline-offset:2px; }
+footer { margin-top:3rem; font:14px/1.5 "Avenir Next","Segoe UI",system-ui,sans-serif; color:var(--soft); }
+@media (max-width:34rem) {
+  body { font-size:17px; }
+  h1 { font-size:1.85rem; }
+  .bar { grid-template-columns:1fr 4.6rem; }
+  .bar-track { grid-column:1 / -1; order:3; }
+}
+@media print { main { padding:0; } .calc { display:none; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Twenty minutes to eat</h1>
+<p class="meta">A queueing model of a school lunch line. Track: Mathematical Systems &amp; Simulation. Global Mathematical Modeling &amp; Innovation Challenge, December 2026.</p>
+
+<p class="lede">The CDC says students should get at least 20 minutes to eat once they sit down with their food, and that a 30-minute lunch period is linked to giving them that. This model asks how many students in the lunch line really get 20 minutes, and which change a school should make first.</p>
+
+<div class="answer">
+<p><strong>The decision:</strong> a school whose lunch line leaves students short should first <strong>shift half the lunch period 3 minutes later</strong>, before paying for another serving line. In the example school, that gives all 300 students in line 20 minutes (100.0%), where a 7th line reaches 95.2%. Holding half the students in class for 3 minutes while keeping the same end bell does nothing: 81.2%, against 81.6% today.</p>
+</div>
+
+<h2>Why 30 minutes is tighter than it sounds</h2>
+<p>Take the student served last who still gets the full 20 minutes. Walk back from the next bell: 13 seconds to bus the tray, 20 minutes of seat time, half a minute from the register to a seat. That student has to pay by minute 9.28. Nobody reaches the line before minute 1. So every student who will get 20 minutes has to be served in a window of about 8.3 minutes.</p>
+<svg viewBox="0 0 720 118" role="img" aria-label="The 30-minute lunch period to scale"><rect x="10.0" y="34" width="23.3" height="30" fill="#c9ced4"/><rect x="33.3" y="34" width="193.3" height="30" fill="#e2b49c"/><rect x="226.6" y="34" width="11.7" height="30" fill="#c9ced4"/><rect x="238.3" y="34" width="466.7" height="30" fill="#1d6b5c"/><rect x="704.9" y="34" width="5.1" height="30" fill="#c9ced4"/><text x="37.3" y="26" class="lab" fill="#b4532a">8.3 min serving window</text><text x="244.3" y="54" class="lab" fill="#fff">20 minutes of seat time (CDC)</text><line x1="10.0" x2="10.0" y1="64" y2="70" stroke="#5b6673"/><text x="10.0" y="84" text-anchor="middle" class="tick">0</text><line x1="126.7" x2="126.7" y1="64" y2="70" stroke="#5b6673"/><text x="126.7" y="84" text-anchor="middle" class="tick">5</text><line x1="243.3" x2="243.3" y1="64" y2="70" stroke="#5b6673"/><text x="243.3" y="84" text-anchor="middle" class="tick">10</text><line x1="360.0" x2="360.0" y1="64" y2="70" stroke="#5b6673"/><text x="360.0" y="84" text-anchor="middle" class="tick">15</text><line x1="476.7" x2="476.7" y1="64" y2="70" stroke="#5b6673"/><text x="476.7" y="84" text-anchor="middle" class="tick">20</text><line x1="593.3" x2="593.3" y1="64" y2="70" stroke="#5b6673"/><text x="593.3" y="84" text-anchor="middle" class="tick">25</text><line x1="710.0" x2="710.0" y1="64" y2="70" stroke="#5b6673"/><text x="710.0" y="84" text-anchor="middle" class="tick">30</text><text x="10.0" y="106" class="tick">bell</text><text x="710.0" y="106" text-anchor="end" class="tick">next bell, minute 30</text></svg>
+<p class="caption">The example period to scale. The orange band is the whole serving window.</p>
+<p>The example school has 500 students in the period and 60% buy lunch, so 300 students need serving. With 6 lines at 12 seconds a student, the lines can serve 6 × 8.28 ÷ 0.20 ≈ 248 students in the window. The rest get less than 20 minutes.</p>
+
+<h2>The model</h2>
+<h3>Variables</h3>
+<div class="scroll"><table class="vars"><thead><tr><th>Symbol</th><th>Meaning</th><th>Example value</th><th>Where it comes from</th></tr></thead><tbody><tr><td>n</td><td>students in the period who buy a meal (students × share buying)</td><td>500 × 0.6 = 300</td><td>assumption; varied 300–700 students and 40–80% buying</td></tr><tr><td>c</td><td>serving lines open</td><td>6</td><td>decision variable</td></tr><tr><td>s</td><td>mean minutes one line spends on one student (choose, pay)</td><td>12 s</td><td>assumption; varied 8–20 s</td></tr><tr><td>cv</td><td>spread of service times (gamma distribution)</td><td>0.5</td><td>assumption; varied 0–1</td></tr><tr><td>L</td><td>lunch period, bell to bell (minutes)</td><td>30</td><td>CDC: 30 min is linked to enough seat time; varied 25–35</td></tr><tr><td>a, b</td><td>fastest and slowest walk from class to the line (minutes, uniform)</td><td>1, 4</td><td>assumption; b varied 3–6</td></tr><tr><td>τ</td><td>register to seat (minutes)</td><td>0.5</td><td>assumption</td></tr><tr><td>β</td><td>bussing the tray (minutes)</td><td>0.22 (13 s)</td><td>1999 time study, high schools</td></tr><tr><td>20</td><td>seat-time goal (minutes)</td><td>20</td><td>CDC</td></tr></tbody></table></div>
+<p>The example school is not a real school. Its inputs are stated assumptions, and the sensitivity section varies each one. A school can measure its own: count students, time 30 students at the register with a phone stopwatch, and read the period from the bell schedule.</p>
+
+<h3>Assumptions</h3>
+<ul>
+<li>Everyone in a release group leaves class at the same bell, and each walk takes a random time between a and b minutes, drawn evenly.</li>
+<li>The c lines share one queue: each student goes to whichever line frees up first, in arrival order. Separate lines where students pick one and cannot switch would do slightly worse.</li>
+<li>Service times are random (gamma distribution, mean s, spread cv) and independent.</li>
+<li>Seat time is what is left of the period after paying, walking to a seat and bussing. Students who bring lunch skip the line and are not counted.</li>
+</ul>
+
+<h3>Equations</h3>
+<p>A student who pays at time t after the bell gets seat time</p>
+<p class="eq">seat(t) = L − t − τ − β</p>
+<p>Setting seat(t) = 20 gives the deadline for paying, and the serving window starts at the first arrival:</p>
+<p class="eq">T = L − 20 − τ − β = 9.28 min &nbsp;&nbsp;&nbsp; W = T − a = 8.28 min</p>
+<p><b>Simulation.</b> For each simulated day, the model draws every student's walk and service time, then runs the queue exactly: each student starts at max(arrival, first free line) and finishes one service time later. It counts the students whose seat time is at least 20, and averages 200 days.</p>
+<p><b>Fluid formula.</b> Treat students as a smooth flow. For any queue that starts empty and never idles while people wait, the number served by time t is</p>
+<p class="eq">D(t) = min over u ≤ t of [ A(u) + c·(t − u) / s ]</p>
+<p>where A(u) is how many have arrived by u. Here A is a straight ramp from a to b, so the minimum is at u = a (the lines have been busy since the first arrival) or u = t (the lines keep up with arrivals). The share who get 20 minutes is D(T) / n, and the lines needed for a share q are</p>
+<p class="eq">c* = ⌈ q · n · s / W ⌉ &nbsp;&nbsp;&nbsp; example: ⌈ 0.9 × 300 × 0.20 / 8.28 ⌉ = 7</p>
+<p>This formula is the decision rule a school can use with a calculator. The simulation checks it.</p>
+
+<h2>Validation</h2>
+<h3>1. A known case: Erlang C</h3>
+<p>For steady random arrivals with random (exponential) service, the mean wait has an exact formula, Erlang C. Running the same queue code on that case should reproduce it. With 4 lines and 200,000 students per run, 5 runs each, the simulated wait is within 1.0% of the formula at every load, and the formula is inside the 95% interval every time. The two lines lie on top of each other.</p>
+<svg viewBox="0 0 640 300" role="img" aria-label="mean wait (seconds) by utilization of each line"><line x1="58" x2="490" y1="254.0" y2="254.0" stroke="#d9dde2"/><text x="50" y="258.0" text-anchor="end" class="tick">0</text><line x1="58" x2="490" y1="206.4" y2="206.4" stroke="#d9dde2"/><text x="50" y="210.4" text-anchor="end" class="tick">5</text><line x1="58" x2="490" y1="158.8" y2="158.8" stroke="#d9dde2"/><text x="50" y="162.8" text-anchor="end" class="tick">10</text><line x1="58" x2="490" y1="111.2" y2="111.2" stroke="#d9dde2"/><text x="50" y="115.2" text-anchor="end" class="tick">15</text><line x1="58" x2="490" y1="63.6" y2="63.6" stroke="#d9dde2"/><text x="50" y="67.6" text-anchor="end" class="tick">20</text><line x1="58" x2="490" y1="16.0" y2="16.0" stroke="#d9dde2"/><text x="50" y="20.0" text-anchor="end" class="tick">25</text><text x="58.0" y="272" text-anchor="middle" class="tick">0.5</text><text x="166.0" y="272" text-anchor="middle" class="tick">0.6</text><text x="274.0" y="272" text-anchor="middle" class="tick">0.7</text><text x="382.0" y="272" text-anchor="middle" class="tick">0.8</text><text x="490.0" y="272" text-anchor="middle" class="tick">0.9</text><path d="M58.0,244.1 L166.0,233.5 L274.0,213.2 L382.0,168.8 L436.0,122.8 L490.0,29.0" fill="none" stroke="#1f2a36" stroke-width="2.2" stroke-dasharray="6 5"/><circle cx="58.0" cy="244.1" r="3" fill="#1f2a36"/><circle cx="166.0" cy="233.5" r="3" fill="#1f2a36"/><circle cx="274.0" cy="213.2" r="3" fill="#1f2a36"/><circle cx="382.0" cy="168.8" r="3" fill="#1f2a36"/><circle cx="436.0" cy="122.8" r="3" fill="#1f2a36"/><circle cx="490.0" cy="29.0" r="3" fill="#1f2a36"/><text x="500.0" y="48.0" class="lab" fill="#1f2a36">Erlang C formula</text><path d="M58.0,244.2 L166.0,233.7 L274.0,213.4 L382.0,168.8 L436.0,122.1 L490.0,28.0" fill="none" stroke="#1d6b5c" stroke-width="2.2"/><circle cx="58.0" cy="244.2" r="3" fill="#1d6b5c"/><circle cx="166.0" cy="233.7" r="3" fill="#1d6b5c"/><circle cx="274.0" cy="213.4" r="3" fill="#1d6b5c"/><circle cx="382.0" cy="168.8" r="3" fill="#1d6b5c"/><circle cx="436.0" cy="122.1" r="3" fill="#1d6b5c"/><circle cx="490.0" cy="28.0" r="3" fill="#1d6b5c"/><text x="500.0" y="32.0" class="lab" fill="#1d6b5c">Simulation</text><text x="274.0" y="294" text-anchor="middle" class="axis">utilization of each line</text><text transform="translate(14 135.0) rotate(-90)" text-anchor="middle" class="axis">mean wait (seconds)</text></svg>
+<div class="scroll"><table class=""><thead><tr><th>Utilization</th><th>Erlang C (min)</th><th>Simulated (min)</th><th>± 95%</th><th>Error</th></tr></thead><tbody><tr><td>0.5</td><td>0.0174</td><td>0.0172</td><td>0.0005</td><td>-1.0%</td></tr><tr><td>0.6</td><td>0.0359</td><td>0.0356</td><td>0.0009</td><td>-0.9%</td></tr><tr><td>0.7</td><td>0.0714</td><td>0.0711</td><td>0.0023</td><td>-0.5%</td></tr><tr><td>0.8</td><td>0.1491</td><td>0.1492</td><td>0.0061</td><td>+0.1%</td></tr><tr><td>0.85</td><td>0.2298</td><td>0.2310</td><td>0.0105</td><td>+0.5%</td></tr><tr><td>0.9</td><td>0.3939</td><td>0.3956</td><td>0.0263</td><td>+0.4%</td></tr></tbody></table></div>
+
+<h3>2. The fluid formula against the simulation</h3>
+<p>The closed-form rule and the simulation agree within 1.4 percentage points for every number of lines. The simulation sits slightly lower: randomness can leave a line waiting a moment for its first student, and a simulated day can fall short of 100% but never go over it.</p>
+<svg viewBox="0 0 640 300" role="img" aria-label="share who get 20 minutes by serving lines open"><line x1="58" x2="490" y1="220.0" y2="220.0" stroke="#d9dde2"/><text x="50" y="224.0" text-anchor="end" class="tick">40%</text><line x1="58" x2="490" y1="152.0" y2="152.0" stroke="#d9dde2"/><text x="50" y="156.0" text-anchor="end" class="tick">60%</text><line x1="58" x2="490" y1="84.0" y2="84.0" stroke="#d9dde2"/><text x="50" y="88.0" text-anchor="end" class="tick">80%</text><line x1="58" x2="490" y1="16.0" y2="16.0" stroke="#d9dde2"/><text x="50" y="20.0" text-anchor="end" class="tick">100%</text><text x="58.0" y="272" text-anchor="middle" class="tick">3</text><text x="119.7" y="272" text-anchor="middle" class="tick">4</text><text x="181.4" y="272" text-anchor="middle" class="tick">5</text><text x="243.1" y="272" text-anchor="middle" class="tick">6</text><text x="304.9" y="272" text-anchor="middle" class="tick">7</text><text x="366.6" y="272" text-anchor="middle" class="tick">8</text><text x="428.3" y="272" text-anchor="middle" class="tick">9</text><text x="490.0" y="272" text-anchor="middle" class="tick">10</text><line x1="58" x2="490" y1="50.0" y2="50.0" stroke="#1f2a36" stroke-dasharray="2 4"/><text x="62" y="44.0" class="tick">90% goal</text><path d="M58.0,215.2 L119.7,168.2 L181.4,121.3 L243.1,74.4 L304.9,27.4 L366.6,16.0 L428.3,16.0 L490.0,16.0" fill="none" stroke="#1f2a36" stroke-width="2.2" stroke-dasharray="6 5"/><circle cx="58.0" cy="215.2" r="3" fill="#1f2a36"/><circle cx="119.7" cy="168.2" r="3" fill="#1f2a36"/><circle cx="181.4" cy="121.3" r="3" fill="#1f2a36"/><circle cx="243.1" cy="74.4" r="3" fill="#1f2a36"/><circle cx="304.9" cy="27.4" r="3" fill="#1f2a36"/><circle cx="366.6" cy="16.0" r="3" fill="#1f2a36"/><circle cx="428.3" cy="16.0" r="3" fill="#1f2a36"/><circle cx="490.0" cy="16.0" r="3" fill="#1f2a36"/><text x="500.0" y="20.0" class="lab" fill="#1f2a36">Fluid formula</text><path d="M58.0,217.4 L119.7,171.2 L181.4,124.8 L243.1,78.6 L304.9,32.3 L366.6,16.0 L428.3,16.0 L490.0,16.0" fill="none" stroke="#1d6b5c" stroke-width="2.2"/><circle cx="58.0" cy="217.4" r="3" fill="#1d6b5c"/><circle cx="119.7" cy="171.2" r="3" fill="#1d6b5c"/><circle cx="181.4" cy="124.8" r="3" fill="#1d6b5c"/><circle cx="243.1" cy="78.6" r="3" fill="#1d6b5c"/><circle cx="304.9" cy="32.3" r="3" fill="#1d6b5c"/><circle cx="366.6" cy="16.0" r="3" fill="#1d6b5c"/><circle cx="428.3" cy="16.0" r="3" fill="#1d6b5c"/><circle cx="490.0" cy="16.0" r="3" fill="#1d6b5c"/><text x="500.0" y="36.0" class="lab" fill="#1d6b5c">Simulation</text><text x="274.0" y="294" text-anchor="middle" class="axis">serving lines open</text><text transform="translate(14 135.0) rotate(-90)" text-anchor="middle" class="axis">share who get 20 minutes</text></svg>
+
+<h3>3. Against measured lunch lines</h3>
+<p>A 1999 time study of school lunch periods measured the mean time for service at 2 min 30 s in elementary schools and 6 min 46 s in junior high schools. In the example school with 6 lines, the simulated mean time from joining the line to paying is 3.63 minutes, inside that measured range. This only shows the inputs are plausible. The study's summary does not give a high school figure, and the example school is not one it measured.</p>
+
+<h3>4. Where the textbook formula misleads</h3>
+<p>If you spread the 300 students evenly over the 30 minutes, each of 6 lines is only 33.3% busy, and Erlang C predicts a mean wait of 0.05 seconds. The simulation, with everyone released at the bell, gives 3.4 minutes. Steady-state formulas assume arrivals are spread out. A bell sends them all at once, so average utilization says nothing about who gets to eat.</p>
+<div class="scroll"><table class=""><thead><tr><th>Lines</th><th>Utilization if spread</th><th>Erlang C wait (min)</th><th>Simulated wait (min)</th><th>Get 20 min</th></tr></thead><tbody><tr><td>5</td><td>40.0%</td><td>0.0040</td><td>4.43</td><td>68.0%</td></tr><tr><td>6</td><td>33.3%</td><td>0.0009</td><td>3.43</td><td>81.6%</td></tr><tr><td>7</td><td>28.6%</td><td>0.0002</td><td>2.72</td><td>95.2%</td></tr><tr><td>8</td><td>25.0%</td><td>0.0000</td><td>2.19</td><td>100.0%</td></tr><tr><td>9</td><td>22.2%</td><td>0.0000</td><td>1.78</td><td>100.0%</td></tr></tbody></table></div>
+
+<h2>Results: what each change does</h2>
+<p>Share of the 300 students in line who get at least 20 minutes, averaged over 200 simulated days. The small number is how many students fall short on an average day.</p>
+<div class="bars"><div class="bar"><span class="bar-label">Today: 6 lines, everyone at the bell</span><span class="bar-track"><span class="bar-fill" style="width:81.6%;background:#b4532a"></span></span><span class="bar-value">81.6%<small>55 short</small></span></div><div class="bar"><span class="bar-label">Hold half in class 3 min, same end bell</span><span class="bar-track"><span class="bar-fill" style="width:81.2%;background:#b4532a"></span></span><span class="bar-value">81.2%<small>57 short</small></span></div><div class="bar"><span class="bar-label">Add a 7th line</span><span class="bar-track"><span class="bar-fill" style="width:95.2%;background:#1d6b5c"></span></span><span class="bar-value">95.2%<small>14 short</small></span></div><div class="bar"><span class="bar-label">Faster service: 10 s per student</span><span class="bar-track"><span class="bar-fill" style="width:97.7%;background:#1d6b5c"></span></span><span class="bar-value">97.7%<small>7 short</small></span></div><div class="bar"><span class="bar-label">Shift half the period 3 min later</span><span class="bar-track"><span class="bar-fill" style="width:100.0%;background:#1d6b5c"></span></span><span class="bar-value">100.0%<small>0 short</small></span></div><div class="bar"><span class="bar-label">Lengthen the period to 35 min</span><span class="bar-track"><span class="bar-fill" style="width:100.0%;background:#1d6b5c"></span></span><span class="bar-value">100.0%<small>0 short</small></span></div></div>
+<p><b>Holding students in class does not help.</b> If the end bell stays the same, the lines are already busy for the whole window, so the same number of students get served by minute 9.28. Keeping half of them in class only moves their waiting from the line to the classroom. The 1999 study recommended staggered release. This model says staggering works only when the later group's lunch period moves later with it.</p>
+<p><b>Shifting half the period works.</b> Releasing half the students 3 minutes later, with their period ending 3 minutes later, gives the lines a second window that overlaps the first by only part of it. That adds serving time without adding staff.</p>
+<svg viewBox="0 0 640 300" role="img" aria-label="share who get 20 minutes by minutes between the two release groups"><line x1="58" x2="490" y1="254.0" y2="254.0" stroke="#d9dde2"/><text x="50" y="258.0" text-anchor="end" class="tick">40%</text><line x1="58" x2="490" y1="174.7" y2="174.7" stroke="#d9dde2"/><text x="50" y="178.7" text-anchor="end" class="tick">60%</text><line x1="58" x2="490" y1="95.3" y2="95.3" stroke="#d9dde2"/><text x="50" y="99.3" text-anchor="end" class="tick">80%</text><line x1="58" x2="490" y1="16.0" y2="16.0" stroke="#d9dde2"/><text x="50" y="20.0" text-anchor="end" class="tick">100%</text><text x="58.0" y="272" text-anchor="middle" class="tick">0</text><text x="112.0" y="272" text-anchor="middle" class="tick">1</text><text x="166.0" y="272" text-anchor="middle" class="tick">2</text><text x="220.0" y="272" text-anchor="middle" class="tick">3</text><text x="274.0" y="272" text-anchor="middle" class="tick">4</text><text x="328.0" y="272" text-anchor="middle" class="tick">5</text><text x="382.0" y="272" text-anchor="middle" class="tick">6</text><text x="490.0" y="272" text-anchor="middle" class="tick">8</text><line x1="58" x2="490" y1="55.7" y2="55.7" stroke="#1f2a36" stroke-dasharray="2 4"/><text x="62" y="49.7" class="tick">90% goal</text><path d="M58.0,89.0 L112.0,56.5 L166.0,18.9 L220.0,16.0 L274.0,16.0 L328.0,16.0 L382.0,16.0 L490.0,16.0" fill="none" stroke="#1d6b5c" stroke-width="2.2"/><circle cx="58.0" cy="89.0" r="3" fill="#1d6b5c"/><circle cx="112.0" cy="56.5" r="3" fill="#1d6b5c"/><circle cx="166.0" cy="18.9" r="3" fill="#1d6b5c"/><circle cx="220.0" cy="16.0" r="3" fill="#1d6b5c"/><circle cx="274.0" cy="16.0" r="3" fill="#1d6b5c"/><circle cx="328.0" cy="16.0" r="3" fill="#1d6b5c"/><circle cx="382.0" cy="16.0" r="3" fill="#1d6b5c"/><circle cx="490.0" cy="16.0" r="3" fill="#1d6b5c"/><text x="500.0" y="20.0" class="lab" fill="#1d6b5c">Shift half the period</text><path d="M58.0,89.0 L112.0,90.7 L166.0,90.8 L220.0,90.8 L274.0,90.8 L328.0,94.5 L382.0,130.7 L490.0,209.0" fill="none" stroke="#b4532a" stroke-width="2.2" stroke-dasharray="6 5"/><circle cx="58.0" cy="89.0" r="3" fill="#b4532a"/><circle cx="112.0" cy="90.7" r="3" fill="#b4532a"/><circle cx="166.0" cy="90.8" r="3" fill="#b4532a"/><circle cx="220.0" cy="90.8" r="3" fill="#b4532a"/><circle cx="274.0" cy="90.8" r="3" fill="#b4532a"/><circle cx="328.0" cy="94.5" r="3" fill="#b4532a"/><circle cx="382.0" cy="130.7" r="3" fill="#b4532a"/><circle cx="490.0" cy="209.0" r="3" fill="#b4532a"/><text x="500.0" y="213.0" class="lab" fill="#b4532a">Hold half in class</text><text x="274.0" y="294" text-anchor="middle" class="axis">minutes between the two release groups</text><text transform="translate(14 135.0) rotate(-90)" text-anchor="middle" class="axis">share who get 20 minutes</text></svg>
+<p class="caption">Two release groups. Green: the second group's whole period moves later. Orange: the second group is held in class and everyone leaves at the same bell. From 2 minutes apart, the shifted plan reaches more than 99%. Holding students in class never helps, and from 5 minutes on it makes things worse.</p>
+
+<h2>Sensitivity</h2>
+<p>Each input changed one at a time, with everything else at the example values. "7th line" adds one line to today's plan; "shifted" keeps 6 lines and shifts half the period 3 minutes.</p>
+<div class="scroll"><table class=""><thead><tr><th>Input</th><th>Value</th><th>Today</th><th>7th line</th><th>Shifted</th><th>Lines for 90% (rule)</th></tr></thead><tbody><tr><td>Students in the period</td><td>300</td><td>100.0%</td><td>100.0%</td><td>100.0%</td><td>4</td></tr><tr><td>Students in the period</td><td>400</td><td>99.3%</td><td>100.0%</td><td>100.0%</td><td>6</td></tr><tr><td>Students in the period</td><td>500</td><td>81.6%</td><td>95.1%</td><td>100.0%</td><td>7</td></tr><tr><td>Students in the period</td><td>600</td><td>68.0%</td><td>79.3%</td><td>92.8%</td><td>8</td></tr><tr><td>Students in the period</td><td>700</td><td>58.4%</td><td>68.1%</td><td>79.8%</td><td>10</td></tr><tr><td>Share buying a meal</td><td>0.4</td><td>100.0%</td><td>100.0%</td><td>100.0%</td><td>5</td></tr><tr><td>Share buying a meal</td><td>0.5</td><td>97.7%</td><td>100.0%</td><td>100.0%</td><td>6</td></tr><tr><td>Share buying a meal</td><td>0.6</td><td>81.6%</td><td>95.1%</td><td>100.0%</td><td>7</td></tr><tr><td>Share buying a meal</td><td>0.7</td><td>70.1%</td><td>81.9%</td><td>95.5%</td><td>8</td></tr><tr><td>Share buying a meal</td><td>0.8</td><td>61.4%</td><td>71.7%</td><td>83.8%</td><td>9</td></tr><tr><td>Seconds per student per line</td><td>8</td><td>100.0%</td><td>100.0%</td><td>100.0%</td><td>5</td></tr><tr><td>Seconds per student per line</td><td>10</td><td>97.6%</td><td>100.0%</td><td>100.0%</td><td>6</td></tr><tr><td>Seconds per student per line</td><td>12</td><td>81.6%</td><td>95.1%</td><td>100.0%</td><td>7</td></tr><tr><td>Seconds per student per line</td><td>15</td><td>65.1%</td><td>75.8%</td><td>88.6%</td><td>9</td></tr><tr><td>Seconds per student per line</td><td>20</td><td>48.6%</td><td>56.6%</td><td>64.4%</td><td>11</td></tr><tr><td>Slowest walk (min)</td><td>3</td><td>81.7%</td><td>95.2%</td><td>100.0%</td><td>7</td></tr><tr><td>Slowest walk (min)</td><td>4</td><td>81.6%</td><td>95.1%</td><td>100.0%</td><td>7</td></tr><tr><td>Slowest walk (min)</td><td>5</td><td>81.4%</td><td>94.9%</td><td>100.0%</td><td>7</td></tr><tr><td>Slowest walk (min)</td><td>6</td><td>81.3%</td><td>94.7%</td><td>100.0%</td><td>7</td></tr><tr><td>Service time spread (cv)</td><td>0</td><td>81.9%</td><td>95.5%</td><td>100.0%</td><td>7</td></tr><tr><td>Service time spread (cv)</td><td>0.25</td><td>81.6%</td><td>95.2%</td><td>100.0%</td><td>7</td></tr><tr><td>Service time spread (cv)</td><td>0.5</td><td>81.6%</td><td>95.1%</td><td>100.0%</td><td>7</td></tr><tr><td>Service time spread (cv)</td><td>1</td><td>82.8%</td><td>95.3%</td><td>99.9%</td><td>7</td></tr><tr><td>Period length (min)</td><td>25</td><td>31.6%</td><td>36.8%</td><td>42.3%</td><td>17</td></tr><tr><td>Period length (min)</td><td>28</td><td>61.5%</td><td>71.7%</td><td>91.1%</td><td>9</td></tr><tr><td>Period length (min)</td><td>30</td><td>81.6%</td><td>95.1%</td><td>100.0%</td><td>7</td></tr><tr><td>Period length (min)</td><td>32</td><td>99.4%</td><td>100.0%</td><td>100.0%</td><td>6</td></tr><tr><td>Period length (min)</td><td>35</td><td>100.0%</td><td>100.0%</td><td>100.0%</td><td>5</td></tr></tbody></table></div>
+<p>What matters: the number of students in line (n) and the seconds per student (s) matter most, and the period length matters even more, because every minute added to L is added to the serving window W. The slowest walk and the spread of service times barely matter: once the lines are full, only the first arrival and the total work count.</p>
+<p><b>Does the recommendation hold?</b> In every row, shifting half the period does at least as well as adding a 7th line. It stops being enough on its own when the line gets heavy: 600 or more students in the period, 80% buying, 15 seconds or more per student, or a period of 25 to 28 minutes. Then the school needs lines as well. The chart shows how many.</p>
+<svg viewBox="0 0 640 300" role="img" aria-label="lines needed for 90% by seconds one line spends per student"><line x1="58" x2="490" y1="254.0" y2="254.0" stroke="#d9dde2"/><text x="50" y="258.0" text-anchor="end" class="tick">0</text><line x1="58" x2="490" y1="194.5" y2="194.5" stroke="#d9dde2"/><text x="50" y="198.5" text-anchor="end" class="tick">4</text><line x1="58" x2="490" y1="135.0" y2="135.0" stroke="#d9dde2"/><text x="50" y="139.0" text-anchor="end" class="tick">8</text><line x1="58" x2="490" y1="75.5" y2="75.5" stroke="#d9dde2"/><text x="50" y="79.5" text-anchor="end" class="tick">12</text><line x1="58" x2="490" y1="16.0" y2="16.0" stroke="#d9dde2"/><text x="50" y="20.0" text-anchor="end" class="tick">16</text><text x="58.0" y="272" text-anchor="middle" class="tick">8</text><text x="112.0" y="272" text-anchor="middle" class="tick">10</text><text x="166.0" y="272" text-anchor="middle" class="tick">12</text><text x="220.0" y="272" text-anchor="middle" class="tick">14</text><text x="274.0" y="272" text-anchor="middle" class="tick">16</text><text x="328.0" y="272" text-anchor="middle" class="tick">18</text><text x="382.0" y="272" text-anchor="middle" class="tick">20</text><text x="490.0" y="272" text-anchor="middle" class="tick">24</text><path d="M58.0,179.6 L112.0,164.8 L166.0,149.9 L220.0,135.0 L274.0,120.1 L328.0,105.2 L382.0,75.5 L490.0,45.8" fill="none" stroke="#b4532a" stroke-width="2.2"/><circle cx="58.0" cy="179.6" r="3" fill="#b4532a"/><circle cx="112.0" cy="164.8" r="3" fill="#b4532a"/><circle cx="166.0" cy="149.9" r="3" fill="#b4532a"/><circle cx="220.0" cy="135.0" r="3" fill="#b4532a"/><circle cx="274.0" cy="120.1" r="3" fill="#b4532a"/><circle cx="328.0" cy="105.2" r="3" fill="#b4532a"/><circle cx="382.0" cy="75.5" r="3" fill="#b4532a"/><circle cx="490.0" cy="45.8" r="3" fill="#b4532a"/><text x="500.0" y="49.8" class="lab" fill="#b4532a">Everyone at the bell</text><path d="M58.0,194.5 L112.0,179.6 L166.0,179.6 L220.0,164.8 L274.0,149.9 L328.0,135.0 L382.0,120.1 L490.0,105.2" fill="none" stroke="#1d6b5c" stroke-width="2.2"/><circle cx="58.0" cy="194.5" r="3" fill="#1d6b5c"/><circle cx="112.0" cy="179.6" r="3" fill="#1d6b5c"/><circle cx="166.0" cy="179.6" r="3" fill="#1d6b5c"/><circle cx="220.0" cy="164.8" r="3" fill="#1d6b5c"/><circle cx="274.0" cy="149.9" r="3" fill="#1d6b5c"/><circle cx="328.0" cy="135.0" r="3" fill="#1d6b5c"/><circle cx="382.0" cy="120.1" r="3" fill="#1d6b5c"/><circle cx="490.0" cy="105.2" r="3" fill="#1d6b5c"/><text x="500.0" y="109.2" class="lab" fill="#1d6b5c">Half shifted 3 min</text><path d="M58.0,179.6 L112.0,164.8 L166.0,149.9 L220.0,135.0 L274.0,120.1 L328.0,105.2 L382.0,90.4 L490.0,45.8" fill="none" stroke="#1f2a36" stroke-width="2.2" stroke-dasharray="6 5"/><circle cx="58.0" cy="179.6" r="3" fill="#1f2a36"/><circle cx="112.0" cy="164.8" r="3" fill="#1f2a36"/><circle cx="166.0" cy="149.9" r="3" fill="#1f2a36"/><circle cx="220.0" cy="135.0" r="3" fill="#1f2a36"/><circle cx="274.0" cy="120.1" r="3" fill="#1f2a36"/><circle cx="328.0" cy="105.2" r="3" fill="#1f2a36"/><circle cx="382.0" cy="90.4" r="3" fill="#1f2a36"/><circle cx="490.0" cy="45.8" r="3" fill="#1f2a36"/><text x="500.0" y="65.8" class="lab" fill="#1f2a36">Fluid rule</text><text x="274.0" y="294" text-anchor="middle" class="axis">seconds one line spends per student</text><text transform="translate(14 135.0) rotate(-90)" text-anchor="middle" class="axis">lines needed for 90%</text></svg>
+<p class="caption">Lines needed for 90% of students in line to get 20 minutes. Shifting half the period saves 1 to 4 lines, and more as service gets slower.</p>
+
+<h2>Recommendation</h2>
+<ol>
+<li>Measure three things for one lunch period: students in line, seconds per student at the register, and the bell schedule.</li>
+<li>Compute c* = ⌈0.9 · n · s / W⌉ with the calculator below. If the school already has c* lines, it is fine.</li>
+<li>If not, shift half the period 2 to 3 minutes later before adding staff. Never hold students in class while keeping one end bell.</li>
+<li>If shifting is not enough, add lines up to the green line in the last chart. Faster service (preordering, a grab-and-go line) lowers s and works the same way.</li>
+</ol>
+<p><b>The trade-off.</b> Shifting costs schedule work: half the students run 3 minutes later after lunch. A line costs a staff member every day. Five more minutes of lunch costs class time. The model shows each change's effect; which cost a school accepts is its own call.</p>
+
+<h2>Limitations: when this model would mislead</h2>
+<ul>
+<li>It assumes one shared queue. Separate lines where students cannot switch, or a slow line for one popular item, waste capacity the model counts as used.</li>
+<li>It ignores students who cut in line, leave the line, or stop at the restroom first. The CDC lists these as things that shorten seat time.</li>
+<li>Service time is the most important input and the example's 12 seconds is an assumption, not a measurement. A school must time its own line.</li>
+<li>It treats the 20-minute goal as the only outcome. It does not model how much students eat.</li>
+<li>The shifted plan assumes the second group's period really moves; if the next class still starts on time for them, the result reverts to "hold in class".</li>
+</ul>
+
+<h2>Try your own school</h2>
+<div class="calc" id="calc">
+<div class="calc-grid">
+<label>Students in the period<input type="number" id="students" value="500" min="1" step="1" inputmode="numeric"></label>
+<label>Share buying lunch (%)<input type="number" id="buying" value="60" min="0" max="100" step="1" inputmode="decimal"></label>
+<label>Lunch period (minutes)<input type="number" id="period" value="30" min="21" max="90" step="1" inputmode="decimal"></label>
+<label>Serving lines open<input type="number" id="lines" value="6" min="1" step="1" inputmode="numeric"></label>
+<label>Seconds per student per line<input type="number" id="secs" value="12" min="1" step="1" inputmode="decimal"></label>
+<label>Fastest walk to the line (minutes)<input type="number" id="walkMin" value="1" min="0" step="0.5" inputmode="decimal"></label>
+<label>Slowest walk to the line (minutes)<input type="number" id="walkMax" value="4" min="0" step="0.5" inputmode="decimal"></label>
+</div>
+<output id="calc-out" aria-live="polite"></output>
+</div>
+<p class="caption">The calculator uses the fluid formula, which stayed within 1.4 points of the simulation for everyone released at the bell. It does not model shifted periods; run the Python model for those.</p>
+
+<h2>Reproduce it</h2>
+<pre>python3 -m unittest          # 24 checks, including Erlang C
+python3 experiments.py       # every table and chart, seed 2026, about 15 s
+python3 report.py            # rebuilds this page from results/results.json</pre>
+<p>Python 3.9 or newer, standard library only. Every random draw is seeded, so the numbers match this page. To check one result by hand: the example's serving window is 30 − 20 − 0.5 − 13/60 − 1 = 8.28 minutes, and 0.9 × 300 × 0.2 / 8.28 = 6.52, which rounds up to 7 lines.</p>
+
+<h2>Sources</h2>
+<ul>
+<li>CDC, “Making Time for Lunch,” updated 2024-07-23: the 20-minute seat-time goal, what counts as seat time, adding serving lines, and the link between 30-minute periods and enough seat time. <a href="https://www.cdc.gov/school-nutrition/school-meals/time-for-lunch.html">cdc.gov</a></li>
+<li>Sanchez, A., Hoover, L. C., Sanchez, N. F. and Miller, J. L. (1999). “Measurement and evaluation of school lunch time elements in elementary, junior high, and high school levels.” <i>Journal of Child Nutrition &amp; Management</i> 23(1), 16–21. Abstract read through <a href="https://agris.fao.org/search/en/records/65de468a0f3e94b9e5ccc78e">AGRIS</a>: service times, high school bussing time, and the staggered-release recommendation.</li>
+<li>Erlang C and the M/M/c queue are standard queueing theory; the code's version is checked against the textbook case of 2 lines at half load (wait = 1/3 of a service time).</li>
+</ul>
+
+<h2>How AI was used</h2>
+<p>Claude (Anthropic's Claude Code) wrote the model, the tests, the experiments and this report, during the event, at the entrant's request. It was checked these ways: the queue code reproduces the exact Erlang C formula within 1.0%; the fluid formula, derived separately, agrees with the simulation within 1.4 points; 24 unit tests check hand-worked cases (a single line in arrival order, the work bound, the 2-line textbook value, the seat-time arithmetic); and the JavaScript calculator gives the same numbers as the Python model.</p>
+
+<footer>All data here is synthetic or from the public sources above. No student information was used.</footer>
+</main>
+<script src="calc.js"></script>
+<script>
+(function () {
+  var ids = ["students", "buying", "period", "lines", "secs", "walkMin", "walkMax"];
+  var out = document.getElementById("calc-out");
+  function val(id) { return parseFloat(document.getElementById(id).value); }
+  function update() {
+    var input = { students: val("students"), buying: val("buying") / 100, period: val("period"),
+      lines: Math.round(val("lines")), secondsPerStudent: val("secs"), walkMin: val("walkMin"), walkMax: val("walkMax") };
+    for (var k in input) if (!isFinite(input[k])) { out.textContent = "Fill in every box with a number."; return; }
+    if (input.walkMax < input.walkMin) { out.textContent = "The slowest walk has to be at least the fastest walk."; return; }
+    var r = LunchLine.fluid(input);
+    if (r.linesNeeded === null) {
+      out.textContent = r.window <= 0 ? "This period is too short: nobody can be served in time to get 20 minutes." : "Check the numbers: lines and seconds must be above zero.";
+      return;
+    }
+    var shortBy = Math.round(r.inLine * (1 - r.share));
+    out.innerHTML = "<strong>" + (100 * r.share).toFixed(0) + "%</strong> of " + r.inLine +
+      " students in line get 20 minutes (" + shortBy + " fall short). Serving window: " + r.window.toFixed(1) +
+      " minutes. Lines needed for 90%: <strong>" + r.linesNeeded + "</strong>.";
+  }
+  ids.forEach(function (id) { document.getElementById(id).addEventListener("input", update); });
+  update();
+})();
+</script>
+</body>
+</html>
